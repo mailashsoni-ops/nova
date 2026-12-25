@@ -1,0 +1,32 @@
+# Copy to wrangler.toml and replace placeholder values.
+# NEVER put WC_CONSUMER_KEY, WC_CONSUMER_SECRET, or TURNSTILE_SECRET_KEY in this file.
+# Set secrets via:
+#   npx wrangler secret put WC_STORE_URL
+#   npx wrangler secret put WC_CONSUMER_KEY
+#   npx wrangler secret put WC_CONSUMER_SECRET
+#   npx wrangler secret put TURNSTILE_SECRET_KEY   # optional, recommended in prod
+
+name = "kova-woocommerce-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Comma-separated EXACT frontend origins (never use "*" in production)
+ALLOWED_ORIGINS = "https://YOUR-STOREFRONT-DOMAIN.example,http://localhost:8000"
+
+# Storefront display & shipping settings (INR-only: keep USD_TO_INR = "1" when WooCommerce store currency is INR)
+USD_TO_INR = "1"
+FREE_SHIPPING_THRESHOLD_USD = "4999"
+FLAT_SHIPPING_USD = "99"
+ANNOUNCEMENT = ""
+SALE_ENDS_AT = ""
+
+# Optional: uncomment after creating a KV namespace (`npx wrangler kv namespace create ORDER_IDEMPOTENCY_KV`)
+# [[kv_namespaces]]
+# binding = "ORDER_IDEMPOTENCY_KV"
+# id = "YOUR-KV-NAMESPACE-ID"
+
+# Optional HTTPS webhook endpoints for /newsletter and /restock (otherwise they return 501)
+# Set via `wrangler secret put` if they contain tokens:
+#   npx wrangler secret put NEWSLETTER_WEBHOOK_URL
+#   npx wrangler secret put RESTOCK_WEBHOOK_URL
