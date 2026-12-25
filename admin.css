@@ -1,0 +1,202 @@
+/* ==========================================================================
+   KOVA Admin Panel Styles
+   Reuses storefront design tokens from css/styles.css while providing
+   responsive admin tables, scroll cues, status pills, toggles, and spinners.
+   ========================================================================== */
+
+.admin-shell {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Reusable inline spinner for buttons & loading states ([C7]) */
+@keyframes kovaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-spinner {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: kovaSpin 0.65s linear infinite;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.7;
+  }
+}
+
+/* Admin table density, sticky headers & horizontal scroll-edge cues */
+.admin-table-wrap {
+  overflow: auto;
+  max-height: 70vh;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, var(--bg-card) 30%, transparent),
+    linear-gradient(to left, var(--bg-card) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.14), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.14), transparent);
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 24px 100%, 24px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.dark .admin-table-wrap {
+  background:
+    linear-gradient(to right, var(--bg-card) 30%, transparent),
+    linear-gradient(to left, var(--bg-card) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.45), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.45), transparent);
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 24px 100%, 24px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+
+.admin-table th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--bg-card);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: rgba(17, 17, 17, 0.65);
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: inset 0 -1px 0 var(--border-subtle);
+  white-space: nowrap;
+}
+
+.dark .admin-table th {
+  color: rgba(255, 255, 255, 0.65);
+  background-color: var(--bg-card);
+}
+
+.admin-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr.admin-row:hover {
+  background-color: rgba(17, 17, 17, 0.025);
+}
+
+.dark .admin-table tbody tr.admin-row:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Expandable order details drawer row */
+.admin-order-detail-row td {
+  background-color: rgba(17, 17, 17, 0.02);
+  padding: 1rem 1.25rem;
+}
+
+.dark .admin-order-detail-row td {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+/* Accessible toggle switch */
+.admin-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 2.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  background-color: rgba(17, 17, 17, 0.18);
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dark .admin-switch {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-switch[aria-checked="true"] {
+  background-color: var(--accent);
+}
+
+.admin-switch[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-switch-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  transform: translateX(0.18rem);
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.admin-switch[aria-checked="true"] .admin-switch-thumb {
+  transform: translateX(1.16rem);
+}
+
+@media (pointer: coarse) {
+  .admin-switch {
+    width: 2.75rem;
+    height: 1.6rem;
+  }
+
+  .admin-switch-thumb {
+    width: 1.2rem;
+    height: 1.2rem;
+    transform: translateX(0.2rem);
+  }
+
+  .admin-switch[aria-checked="true"] .admin-switch-thumb {
+    transform: translateX(1.35rem);
+  }
+}
+
+/* Subtle dropzone styling for image upload */
+.admin-upload-zone {
+  border: 1.5px dashed rgba(17, 17, 17, 0.2);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dark .admin-upload-zone {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-upload-zone:hover,
+.admin-upload-zone.is-dragover {
+  border-color: var(--accent);
+  background-color: rgba(255, 77, 28, 0.04);
+}
