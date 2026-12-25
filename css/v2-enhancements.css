@@ -1,0 +1,136 @@
+/* ==========================================================================
+   KOVA v2 Enhancements - Compare Tray, Search Autocomplete, Analytics & Print
+   ========================================================================== */
+
+:root {
+  --mobile-cart-bar-height: 5.5rem;
+}
+
+/* Header Live Search Autocomplete */
+.ac-item {
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.ac-item:hover,
+.ac-item.is-active,
+.ac-item:focus-visible {
+  background-color: rgba(255, 77, 28, 0.08);
+}
+
+.dark .ac-item:hover,
+.dark .ac-item.is-active,
+.dark .ac-item:focus-visible {
+  background-color: rgba(255, 77, 28, 0.16);
+}
+
+/* Floating Product Comparison Dock */
+#compare-bar {
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 639px) {
+  #compare-bar.has-mobile-cart-bar {
+    bottom: calc(var(--mobile-cart-bar-height) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.compare-best-price {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.dark .compare-best-price {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+/* Inline Admin Quick Stock Stepper */
+.admin-stock-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-primary);
+}
+
+.admin-stock-step-btn {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-stock-step-btn:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.admin-stock-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .admin-stock-step-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* 14-Day SVG Revenue Sparkline */
+.admin-sparkline-bar {
+  fill: rgba(255, 77, 28, 0.78);
+  transition: fill 0.15s ease;
+}
+
+.admin-sparkline-bar:hover,
+.admin-sparkline-bar:focus-visible {
+  fill: #ff4d1c;
+}
+
+.admin-sparkline-bar.is-zero {
+  fill: rgba(128, 128, 128, 0.22);
+}
+
+/* Printable Packing Slip in Admin Studio */
+#admin-print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body.printing-packing-slip {
+    background: #ffffff !important;
+    color: #111111 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Works whether #admin-print-root is a direct child of body or nested */
+  body.printing-packing-slip *:not(#admin-print-root):not(#admin-print-root *):not(:has(#admin-print-root)) {
+    display: none !important;
+  }
+
+  body.printing-packing-slip #admin-print-root {
+    display: block !important;
+    padding: 0;
+    color: #111111 !important;
+    background: #ffffff !important;
+  }
+}
