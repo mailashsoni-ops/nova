@@ -1,0 +1,17 @@
+{
+  "name": "kova-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./css/tailwind.input.css -o ./css/tailwind.css --minify",
+    "test": "npm run test:pure && npm run test:browser",
+    "test:pure": "node --test tests/pure/*.test.mjs",
+    "test:browser": "node --test tests/browser/*.test.mjs",
+    "test:integration": "node tests/integration/run.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "tailwindcss": "^3.4.19"
+  }
+}

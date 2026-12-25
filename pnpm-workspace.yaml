@@ -1,0 +1,4 @@
+nodeLinker: hoisted
+symlink: false
+packages:
+  - '.'
