@@ -9,7 +9,7 @@ const runtimeEnv = typeof globalThis !== 'undefined' ? globalThis.__KOVA_ENV__ :
 
 export const CONFIG_DEFAULTS = {
   SUPABASE_URL: 'https://hnzxexkokgzyljoxevor.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_WM7lFtjB0Glre71UVZCQ-A_PMQzqFGH',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuenhleGtva2d6eWxqb3hldm9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzY1MzMsImV4cCI6MjExMjY1MjUzM30.eWNzho7EoaA3_veC4D_wfdg2qMvXMIRtO9TEJvnm77Y',
   SUPPORT_EMAIL: 'support@kova.store',
   SITE_URL: '',
   CANONICAL_HOST: '',
@@ -19,6 +19,10 @@ export const CONFIG_DEFAULTS = {
   IMAGE_UPLOAD_QUALITY: 85,
   PAYMENTS_ONLINE_ENABLED: false,
   KOVA_PROD: false,
+  // Backend mode: 'supabase' (default) | 'woocommerce' (headless proxy — never put WC consumer keys in client JS)
+  COMMERCE_BACKEND: 'supabase',
+  WOOCOMMERCE_PROXY_URL: '',
+  WOOCOMMERCE_STORE_URL: '',
 };
 
 /**
@@ -98,7 +102,7 @@ export const FLAT_SHIPPING_USD = readPositiveNumberEnv(
   'FLAT_SHIPPING_USD',
   CONFIG_DEFAULTS.FLAT_SHIPPING_USD
 );
-export const SUPPORTED_CURRENCIES = ['USD', 'INR'];
+export const SUPPORTED_CURRENCIES = ['INR'];
 
 // [A5] Default site configuration (DB-driven via site_config in Phase B)
 // Rolling fallback timestamp keeps Demo Mode active after 2026; set SALE_ENDS_AT to 'null' to disable.
@@ -132,22 +136,8 @@ export function normalizeImageUploadQuality(value = SITE_CONFIG.image_upload_qua
   return Math.min(1, Math.max(0.5, normalized));
 }
 
-// [A4] Currency-aware payment methods (PCI-safe: hosted handoff or COD only)
+// [A4] INR-only payment methods (PCI-safe: hosted handoff or COD only)
 export const PAYMENT_METHODS_BY_CURRENCY = {
-  USD: [
-    {
-      id: 'stripe',
-      label: 'Stripe (Card)',
-      badge: 'Stripe Card Checkout',
-      description: 'Redirected to Stripe hosted checkout after verified order creation.',
-    },
-    {
-      id: 'paypal',
-      label: 'PayPal',
-      badge: 'PayPal Express',
-      description: 'Redirected to PayPal checkout after verified order creation.',
-    },
-  ],
   INR: [
     {
       id: 'razorpay',
@@ -166,12 +156,11 @@ export const PAYMENT_METHODS_BY_CURRENCY = {
 };
 
 /**
- * Returns supported payment methods for a given currency, defaulting to USD.
- * @param {string} currency
+ * Returns supported payment methods (INR only).
+ * @param {string} [_currency]
  */
-export function getPaymentMethodsForCurrency(currency) {
-  const code = String(currency || 'USD').toUpperCase();
-  return PAYMENT_METHODS_BY_CURRENCY[code] || PAYMENT_METHODS_BY_CURRENCY.USD;
+export function getPaymentMethodsForCurrency(_currency) {
+  return PAYMENT_METHODS_BY_CURRENCY.INR;
 }
 
 // [A6] Phase A local mock promo definitions (replaced by validate_promo_code RPC in Phase B)
@@ -253,8 +242,46 @@ export const COMMON_COUNTRIES = [
   'France',
 ];
 
+export const INDIAN_STATES = [
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+  'Andaman and Nicobar Islands',
+  'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Jammu and Kashmir',
+  'Ladakh',
+  'Lakshadweep',
+  'Puducherry',
+];
+
 export const DEFAULT_COUNTRY_BY_CURRENCY = {
-  USD: 'United States',
   INR: 'India',
 };
 
@@ -280,15 +307,30 @@ const rawRuntimeNodeEnv = String(
   .trim()
   .toLowerCase();
 
+export const COMMERCE_BACKEND = (() => {
+  const raw = readRuntimeEnv('COMMERCE_BACKEND', CONFIG_DEFAULTS.COMMERCE_BACKEND).toLowerCase();
+  return raw === 'woocommerce' ? 'woocommerce' : 'supabase';
+})();
+export const WOOCOMMERCE_PROXY_URL = readRuntimeEnv(
+  'WOOCOMMERCE_PROXY_URL',
+  CONFIG_DEFAULTS.WOOCOMMERCE_PROXY_URL
+).replace(/\/+$/, '');
+export const WOOCOMMERCE_STORE_URL = readRuntimeEnv(
+  'WOOCOMMERCE_STORE_URL',
+  CONFIG_DEFAULTS.WOOCOMMERCE_STORE_URL
+).replace(/\/+$/, '');
+
 export const IS_PRODUCTION_ENV =
   rawRuntimeNodeEnv === 'production' || readBooleanEnv('KOVA_PROD', CONFIG_DEFAULTS.KOVA_PROD);
 
 export const IS_PRODUCTION_MISCONFIGURED = Boolean(
   IS_PRODUCTION_ENV &&
-    (!SUPABASE_URL ||
-      !SUPABASE_ANON_KEY ||
-      SUPABASE_URL.startsWith('https://hnzxexkokgzyljoxevor.supabase.co') ||
-      SUPABASE_ANON_KEY.startsWith('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuenhleGtva2d6eWxqb3hldm9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNzY1MzMsImV4cCI6MjExMjY1MjUzM30.eWNzho7EoaA3_veC4D_wfdg2qMvXMIRtO9TEJvnm77Y'))
+    (COMMERCE_BACKEND === 'woocommerce'
+      ? !WOOCOMMERCE_PROXY_URL || /REPLACE_ME|YOUR[-_]/i.test(WOOCOMMERCE_PROXY_URL)
+      : !SUPABASE_URL ||
+        !SUPABASE_ANON_KEY ||
+        /REPLACE_ME|YOUR[-_]PROJECT/i.test(SUPABASE_URL) ||
+        /REPLACE_ME|YOUR[-_]/i.test(SUPABASE_ANON_KEY))
 );
 
 // Optional bot-protection & Edge checkout settings (configured via window.__KOVA_ENV__)
@@ -304,8 +346,17 @@ export const CAPTCHA_SITE_KEY =
   readRuntimeEnv('TURNSTILE_SITE_KEY', '') ||
   readRuntimeEnv('HCAPTCHA_SITE_KEY', '');
 
-export const USE_CHECKOUT_EDGE_FUNCTION = Boolean(
-  runtimeEnv?.USE_CHECKOUT_EDGE_FUNCTION || (CAPTCHA_PROVIDER && CAPTCHA_SITE_KEY)
+const hasConfiguredSupabase = Boolean(
+  COMMERCE_BACKEND !== 'woocommerce' &&
+    SUPABASE_URL &&
+    SUPABASE_ANON_KEY &&
+    !/REPLACE_ME|YOUR[-_]PROJECT/i.test(SUPABASE_URL) &&
+    !/REPLACE_ME|YOUR[-_]/i.test(SUPABASE_ANON_KEY)
+);
+
+export const USE_CHECKOUT_EDGE_FUNCTION = readBooleanEnv(
+  'USE_CHECKOUT_EDGE_FUNCTION',
+  hasConfiguredSupabase
 );
 
 // Keep false until create-payment-session and payment-webhook Edge Functions are built & deployed (SETUP.md Step 7).
